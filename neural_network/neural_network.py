@@ -1,4 +1,5 @@
 import numpy as np
+import pickle
 
 class NeuralNetwork:
     def __init__(self, layers: list):
@@ -58,4 +59,12 @@ class NeuralNetwork:
                 
     def predict(self, input):
         return self._feedforward(input)
-    
+
+    def save(self, filepath):
+        with open(filepath, 'wb') as f:
+            pickle.dump(self, f)
+
+    @staticmethod
+    def load(filepath):
+        with open(filepath, 'rb') as f:
+            return pickle.load(f)
