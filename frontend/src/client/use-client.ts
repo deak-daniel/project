@@ -12,7 +12,6 @@ export function useClient() {
         return { ...prev, data: [...value.data] };
       }),
     );
-    console.log('useClient hook: client changed, new client: ', clientState);
     return () => subscription?.unsubscribe()
   }, [client]);
 

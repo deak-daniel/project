@@ -12,30 +12,6 @@ from neural_network import NeuralNetwork
 
 TRAIN_SPLIT = 0.8
 
-def generate_pricing_data(num_samples):
-    """
-    Legenerál 'num_samples' darab szintetikus adatot a dinamikus árazó betanításához.
-    Visszatérési érték: [[[x1, x2, x3], y], ...] formátumú lista.
-    """
-    samples = []
-    
-    for _ in range(num_samples):
-        cost = random.uniform(0.1, 0.5)
-        demand = random.uniform(0.0, 1.0)
-        stock = random.uniform(0.0, 1.0)
-        ideal_price = cost * 1.20
-        ideal_price += demand * 0.30
-        ideal_price -= stock * 0.20
-        if ideal_price < cost:
-            ideal_price = cost + 0.01
-
-        x = [cost, demand, stock]
-        y = ideal_price 
-        
-        samples.append([x, y])
-        
-    return samples
-
 def sanitize_data(dataset: pd.DataFrame) -> pd.DataFrame:
     output_dataset = []
     yes_no_dict = {'yes':1, 'no':0}
@@ -76,7 +52,7 @@ def main():
     y_scaler = MinMaxScaler()
     x_train = x_scaler.fit_transform(x_train)
     x_test = x_scaler.transform(x_test)
-    y_train_scaled = y_scaler.fit_transform(y_train.values.reshape(-1, 1)).flatten()
+    y_train_scaled = y_scaler.transform(y_train.values.reshape(-1, 1)).flatten()
     y_test_scaled = y_scaler.transform(y_test.values.reshape(-1, 1)).flatten()
     nn = NeuralNetwork([12, 24, 12, 1])
     data = list(zip(x_train, y_train_scaled))

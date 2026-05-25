@@ -27,13 +27,13 @@ function App() {
       bedrooms: Number.parseInt(formData.get('bedroom')?.toString() ?? '0'),
       bathrooms: Number.parseInt(formData.get('bathroom')?.toString() ?? '0'),
       stories: Number.parseInt(formData.get('stories')?.toString() ?? '1'),
-      hasMainroad: formData.get('mainroad')?.toString() === 'true' ? true : false,
-      hasGuestroom: formData.get('guestroom')?.toString() === 'true' ? true : false,
-      hasHotwaterheating: formData.get('hotWaterHeating')?.toString() === 'true' ? true : false,
-      hasBasement: formData.get('basement')?.toString() === 'true' ? true : false,
-      hasAirconditioning: formData.get('airConditioning')?.toString() === 'true' ? true : false,
+      hasMainroad: formData.get('mainroad')?.toString() === 'on' ? true : false,
+      hasGuestroom: formData.get('guestroom')?.toString() === 'on' ? true : false,
+      hasHotwaterheating: formData.get('hotWaterHeating')?.toString() === 'on' ? true : false,
+      hasBasement: formData.get('basement')?.toString() === 'on' ? true : false,
+      hasAirconditioning: formData.get('airConditioning')?.toString() === 'on' ? true : false,
       parking: Number.parseInt(formData.get('parkingSpace')?.toString() ?? '0'),
-      prefarea: formData.get('prefArea')?.toString() === 'true' ? true : false,
+      prefarea: formData.get('prefArea')?.toString() === 'on' ? true : false,
       furnishingStatus: Number.parseInt(formData.get('furnishingStatus')?.toString() ?? '0'),
     };
     client.send(data)
@@ -42,7 +42,6 @@ function App() {
   return (
     <div className={darkMode ? 'dark' : ''}>
       <div className='min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 transition-colors duration-200'>
-        {/* Header */}
         <header className='bg-white dark:bg-slate-800 shadow-sm border-b border-slate-200 dark:border-slate-700 sticky top-0 z-50'>
           <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center'>
             <div className='flex items-center gap-3'>
@@ -61,10 +60,8 @@ function App() {
           </div>
         </header>
 
-        {/* Main Content */}
         <main className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
           <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
-            {/* Form Section */}
             <div className='lg:col-span-1'>
               <div className='bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8 sticky top-24'>
                 <h2 className='text-xl font-bold text-slate-900 dark:text-white mb-6'>Property Details</h2>
@@ -114,7 +111,6 @@ function App() {
               </div>
             </div>
 
-            {/* Predictions Section */}
             <div className='lg:col-span-2'>
               <div className='bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8'>
                 <h2 className='text-2xl font-bold text-slate-900 dark:text-white mb-6'>Predictions</h2>

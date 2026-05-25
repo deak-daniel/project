@@ -1,7 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Path
 from house_data_viewmodel import HouseViewModel
 import numpy as np
 import os
+import sys
+from pathlib import Path
 import pickle
 
 router = APIRouter(
@@ -10,31 +12,26 @@ router = APIRouter(
     responses={404: {"description": "Not found"}}
 )
 
+parent_dir = str(Path(__file__).parent.parent)
+if parent_dir not in sys.path:
+    sys.path.insert(0, parent_dir)
+
+from neural_network import NeuralNetwork
+
+model_path = './../neural_network/model.pkl'
+x_scaler_path = './../neural_network/x_scaler.pkl'
+y_scaler_path = './../neural_network/y_scaler.pkl'
+
+if os.path.exists(model_path) and os.path.exists(x_scaler_path) and os.path.exists(y_scaler_path):
+    model = NeuralNetwork.load(model_path)
+    with open(x_scaler_path, 'rb') as f:
+        x_scaler = pickle.load(f)
+    with open(y_scaler_path, 'rb') as f:
+        y_scaler = pickle.load(f)
+        
 @router.post("/predict")
 def predict(house: HouseViewModel):
     try:
-        import sys
-        from pathlib import Path
-
-        parent_dir = str(Path(__file__).parent.parent)
-        if parent_dir not in sys.path:
-            sys.path.insert(0, parent_dir)
-
-        from neural_network import NeuralNetwork
-
-        model_path = './../neural_network/model.pkl'
-        x_scaler_path = './../neural_network/x_scaler.pkl'
-        y_scaler_path = './../neural_network/y_scaler.pkl'
-
-        if not os.path.exists(model_path) or not os.path.exists(x_scaler_path) or not os.path.exists(y_scaler_path):
-            return { "error": "Model or scaler files not found. Please train the model first." }
-
-        model = NeuralNetwork.load(model_path)
-        with open(x_scaler_path, 'rb') as f:
-            x_scaler = pickle.load(f)
-        with open(y_scaler_path, 'rb') as f:
-            y_scaler = pickle.load(f)
-
         input_data = np.array([
             house.area,
             house.bedrooms,
