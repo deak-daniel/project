@@ -3,6 +3,7 @@ import random
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
+import pickle
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 from sklearn.decomposition import PCA
@@ -50,9 +51,17 @@ def sanitize_data(dataset: pd.DataFrame) -> pd.DataFrame:
     output_dataset['furnishingstatus'] = dataset['furnishingstatus'].map(furnished)
     return output_dataset
 
-def save_model(nn: NeuralNetwork, filepath='model.pkl'):
+def save_model(nn: NeuralNetwork, x_scaler, y_scaler, filepath='neural_network/model.pkl'):
     nn.save(filepath)
     print(f"Model saved to {filepath}")
+
+    with open('neural_network/x_scaler.pkl', 'wb') as f:
+        pickle.dump(x_scaler, f)
+    print("X scaler saved to neural_network/x_scaler.pkl")
+
+    with open('neural_network/y_scaler.pkl', 'wb') as f:
+        pickle.dump(y_scaler, f)
+    print("Y scaler saved to neural_network/y_scaler.pkl")
 
 def load_model(filepath='model.pkl'):
     nn = NeuralNetwork.load(filepath)
@@ -84,7 +93,7 @@ def main():
     plt.scatter(x_test_pca, predicted)
     plt.show()
 
-    save_model(nn)
+    save_model(nn, x_scaler, y_scaler)
 
 if __name__ == "__main__":
     main()

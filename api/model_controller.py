@@ -1,14 +1,8 @@
-import sys
-import os
-from pathlib import Path as PathlibPath
-
-sys.path.insert(0, str(PathlibPath(__file__).parent.parent))
-
 from fastapi import APIRouter
 from house_data_viewmodel import HouseViewModel
-from neural_network import NeuralNetwork
 import numpy as np
-from typing import Optional, cast
+import os
+import pickle
 
 router = APIRouter(
     prefix="/model",
@@ -16,20 +10,50 @@ router = APIRouter(
     responses={404: {"description": "Not found"}}
 )
 
-nnModel: Optional[NeuralNetwork] = None
-
-def load_model() -> NeuralNetwork:
-    global nnModel
-    if nnModel is None:
-        model_path = './neural_network/model.pkl'
-        if not os.path.exists(model_path):
-            raise FileNotFoundError(f"Model file not found at {model_path}. Please train the model first by running: python neural_network/model_train.py")
-        nnModel = NeuralNetwork.load(model_path)
-    return cast(NeuralNetwork, nnModel)
-
 @router.post("/predict")
 def predict(house: HouseViewModel):
-    model = load_model()
-    input_data = np.array([house.area, house.bedrooms, house.bathrooms, house.stories, house.hasMainroad, house.hasGuestroom, house.hasBasement, house.hasHotwaterheating, house.hasAircondiontioning, house.parking, house.prefarea, house.furnishingStatus])
-    prediction = model.predict(input_data)
-    return { "modelPrediction": prediction }
+    try:
+        import sys
+        from pathlib import Path
+
+        parent_dir = str(Path(__file__).parent.parent)
+        if parent_dir not in sys.path:
+            sys.path.insert(0, parent_dir)
+
+        from neural_network import NeuralNetwork
+
+        model_path = './../neural_network/model.pkl'
+        x_scaler_path = './../neural_network/x_scaler.pkl'
+        y_scaler_path = './../neural_network/y_scaler.pkl'
+
+        if not os.path.exists(model_path) or not os.path.exists(x_scaler_path) or not os.path.exists(y_scaler_path):
+            return { "error": "Model or scaler files not found. Please train the model first." }
+
+        model = NeuralNetwork.load(model_path)
+        with open(x_scaler_path, 'rb') as f:
+            x_scaler = pickle.load(f)
+        with open(y_scaler_path, 'rb') as f:
+            y_scaler = pickle.load(f)
+
+        input_data = np.array([
+            house.area,
+            house.bedrooms,
+            house.bathrooms,
+            house.stories,
+            int(house.hasMainroad),
+            int(house.hasGuestroom),
+            int(house.hasBasement),
+            int(house.hasHotwaterheating),
+            int(house.hasAirconditioning),
+            house.parking,
+            int(house.prefarea),
+            house.furnishingStatus
+        ], dtype=float).reshape(1, -1)
+        scaled_input = x_scaler.transform(input_data)
+        scaled_prediction = model.predict(scaled_input[0])
+        unscaled_prediction = y_scaler.inverse_transform([scaled_prediction])
+
+        return { "input_data": house, "prediction": float(unscaled_prediction[0]) }
+
+    except Exception as e:
+        return { "error": str(e) }

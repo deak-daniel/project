@@ -9,7 +9,7 @@ class HouseViewModel(BaseModel):
     hasGuestroom: bool
     hasBasement: bool
     hasHotwaterheating: bool
-    hasAircondiontioning: bool
+    hasAirconditioning: bool
     parking: int
     prefarea: bool
-    furnishingStatus: str
+    furnishingStatus: int
